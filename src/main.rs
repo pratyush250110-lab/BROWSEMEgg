@@ -16,8 +16,6 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "BROWSEMEgg",
         options,
-        Box::new(|creation_context| {
-            Ok(Box::new(app::BrowserApp::new(creation_context)))
-        }),
+        Box::new(|creation_context| Ok(Box::new(app::BrowserApp::new(creation_context)))),
     )
 }
