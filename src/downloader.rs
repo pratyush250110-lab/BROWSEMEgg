@@ -104,7 +104,7 @@ fn download_folder() -> PathBuf {
 fn make_filename(url: &Url, id: u64) -> String {
     let source_name = url
         .path_segments()
-        .and_then(|segments| segments.filter(|part| !part.is_empty()).last())
+        .and_then(|segments| segments.filter(|part| !part.is_empty()).next_back())
         .unwrap_or("download.bin");
 
     let safe_name: String = source_name
@@ -119,7 +119,7 @@ fn make_filename(url: &Url, id: u64) -> String {
         .take(100)
         .collect();
 
-    let safe_name = safe_name.trim_matches(['.', '_', '-']);
+    let safe_name = safe_name.trim_matches(&['.', '_', '-'][..]);
     let safe_name = if safe_name.is_empty() {
         "download.bin"
     } else {
