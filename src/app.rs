@@ -81,12 +81,10 @@ impl BrowserApp {
         };
 
         self.address = address.clone();
-        if record_history {
-            if self.history.get(self.history_index) != Some(&address) {
-                self.history.truncate(self.history_index.saturating_add(1));
-                self.history.push(address.clone());
-                self.history_index = self.history.len().saturating_sub(1);
-            }
+        if record_history && self.history.get(self.history_index) != Some(&address) {
+            self.history.truncate(self.history_index.saturating_add(1));
+            self.history.push(address.clone());
+            self.history_index = self.history.len().saturating_sub(1);
         }
 
         self.active_request_id += 1;
@@ -241,10 +239,10 @@ impl eframe::App for BrowserApp {
                 if ui.button("Go").clicked() {
                     navigation_request = Some(self.address.clone());
                 }
-                if ui.button("Download").clicked() {
-                    if let Some(page) = &self.page {
-                        download_request = Some(page.url.clone());
-                    }
+                if ui.button("Download").clicked()
+                    && let Some(page) = &self.page
+                {
+                    download_request = Some(page.url.clone());
                 }
                 if ui
                     .button(if self.show_downloads {
