@@ -18,10 +18,7 @@ pub fn build_client() -> reqwest::Client {
         .expect("failed to initialize the HTTP client")
 }
 
-pub async fn fetch_page(
-    client: reqwest::Client,
-    address: String,
-) -> Result<BrowserPage, String> {
+pub async fn fetch_page(client: reqwest::Client, address: String) -> Result<BrowserPage, String> {
     let mut response = client
         .get(&address)
         .header(ACCEPT, "text/html, text/plain;q=0.9")
@@ -102,8 +99,7 @@ fn parse_html(url: Url, source: &str) -> BrowserPage {
     let document = Html::parse_document(source);
     let title_selector = Selector::parse("title").expect("valid title selector");
     let block_selector =
-        Selector::parse("h1, h2, h3, h4, p, li, pre, blockquote")
-            .expect("valid content selector");
+        Selector::parse("h1, h2, h3, h4, p, li, pre, blockquote").expect("valid content selector");
     let link_selector = Selector::parse("a[href]").expect("valid link selector");
 
     let title = document
