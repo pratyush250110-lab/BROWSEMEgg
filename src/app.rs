@@ -1,6 +1,5 @@
 use crate::{
-    browser,
-    downloader,
+    browser, downloader,
     model::{AppEvent, BlockKind, BrowserPage},
 };
 use eframe::egui;
@@ -137,8 +136,7 @@ impl BrowserApp {
         let sender = self.sender.clone();
         let slots = Arc::clone(&self.download_slots);
         self.runtime.spawn(async move {
-            let result =
-                downloader::download(client, address, id, sender.clone(), slots).await;
+            let result = downloader::download(client, address, id, sender.clone(), slots).await;
             let _ = sender.send(AppEvent::DownloadFinished { id, result });
         });
         self.show_downloads = true;
@@ -404,7 +402,11 @@ fn page_panel(
                         if ui.link(&link.text).clicked() {
                             navigation_request = Some(link.url.clone());
                         }
-                        if ui.small_button("↓").on_hover_text("Download this link").clicked() {
+                        if ui
+                            .small_button("↓")
+                            .on_hover_text("Download this link")
+                            .clicked()
+                        {
                             download_request = Some(link.url.clone());
                         }
                     });
