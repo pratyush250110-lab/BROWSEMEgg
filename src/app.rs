@@ -203,7 +203,7 @@ impl eframe::App for BrowserApp {
         let mut forward_requested = false;
         let mut reload_requested = false;
 
-        egui::TopBottomPanel::top("browser_toolbar").show_inside(ui, |ui| {
+        egui::Panel::top("browser_toolbar").show(ui, |ui| {
             ui.add_space(4.0);
             ui.horizontal(|ui| {
                 if ui
@@ -277,7 +277,7 @@ impl eframe::App for BrowserApp {
             self.start_download(address);
         }
 
-        egui::TopBottomPanel::bottom("status_bar").show_inside(ui, |ui| {
+        egui::Panel::bottom("status_bar").show(ui, |ui| {
             ui.horizontal(|ui| {
                 if self.busy {
                     ui.spinner();
@@ -289,7 +289,7 @@ impl eframe::App for BrowserApp {
             });
         });
 
-        egui::CentralPanel::default().show_inside(ui, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             if self.show_downloads {
                 downloads_panel(ui, &self.downloads);
                 ui.separator();
