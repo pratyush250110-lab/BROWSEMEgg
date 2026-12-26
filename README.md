@@ -9,6 +9,7 @@
 - Reused HTTP client connections and gzip/Brotli response decompression.
 - HTML parsing for headings, paragraphs, lists, code, quotes, and links.
 - Back, forward, and reload navigation.
+- Persistent bookmarks with open/remove controls and Ctrl+D / Ctrl+Shift+B shortcuts.
 - Streaming file downloads that write chunks directly to disk instead of buffering the whole file in RAM.
 - Up to three simultaneous downloads.
 - Download progress and output under the user's Downloads/BROWSEMEgg folder.
@@ -43,8 +44,8 @@ These choices are intended to reduce overhead; actual RAM use and browsing speed
 
 ## Roadmap
 
-1. **Foundation (current):** desktop shell, HTTP fetch, text extraction, history, streamed downloads.
-2. **Browser basics:** HTML tree model, internal navigation improvements, bookmarks, settings, persistent download history.
+1. **Foundation:** desktop shell, HTTP fetch, text extraction, history, streamed downloads.
+2. **Browser basics (current):** persistent bookmarks, open/remove controls, keyboard shortcuts.
 3. **Rendering engine:** CSS parsing, style calculation, block/inline layout, scrolling, painting.
 4. **Web compatibility:** JavaScript runtime integration, forms, cookies, local storage, and standards tests.
 5. **Optimization:** profiling, caching, image decoding controls, process/resource budgets, and low-memory testing.
