@@ -1,6 +1,6 @@
 use crate::{
     browser, downloader,
-    model::{AppEvent, BlockKind, BrowserPage},
+    model::{AppEvent, BlockKind, Bookmark, BrowserPage},
 };
 use eframe::egui;
 use std::{
@@ -31,6 +31,8 @@ pub struct BrowserApp {
     history_index: usize,
     downloads: Vec<DownloadItem>,
     show_downloads: bool,
+    bookmarks: Vec<Bookmark>,
+    show_bookmarks: bool,
     next_download_id: u64,
     active_request_id: u64,
     runtime: Runtime,
@@ -61,6 +63,8 @@ impl BrowserApp {
             history_index: 0,
             downloads: Vec::new(),
             show_downloads: false,
+            bookmarks: storage::load_bookmarks(),
+            show_bookmarks: false,
             next_download_id: 1,
             active_request_id: 0,
             runtime,
@@ -141,6 +145,34 @@ impl BrowserApp {
         self.status = "Download added to the queue".to_owned();
     }
 
+    fn toggle_current_bookmark(&mut self) {
+        let Some(page) = self.page.as_ref() else {
+            return;
+        };
+        let url = page.url.clone();
+        if let Some(index) = self.bookmarks.iter().position(|bookmark| bookmark.url == url) {
+            self.bookmarks.remove(index);
+        } else {
+            self.bookmarks.push(Bookmark {
+                title: page.title.clone(),
+                url,
+            });
+        }
+        self.persist_bookmarks();
+    }
+
+    fn remove_bookmark(&mut self, url: &str) {
+        self.bookmarks.retain(|bookmark| bookmark.url != url);
+        self.persist_bookmarks();
+    }
+
+    fn persist_bookmarks(&mut self) {
+        match storage::save_bookmarks(&self.bookmarks) {
+            Ok(()) => self.status = "Bookmarks saved".to_owned(),
+            Err(error) => self.status = error,
+        }
+    }
+
     fn receive_events(&mut self) {
         while let Ok(event) = self.receiver.try_recv() {
             match event {
@@ -200,6 +232,19 @@ impl eframe::App for BrowserApp {
         let mut back_requested = false;
         let mut forward_requested = false;
         let mut reload_requested = false;
+        let mut toggle_bookmark_requested = false;
+        let toggle_bookmarks_shortcut = ui.input(|input| {
+            input.modifiers.ctrl && input.modifiers.shift && input.key_pressed(egui::Key::B)
+        });
+        let bookmark_shortcut = ui.input(|input| {
+            input.modifiers.ctrl && input.key_pressed(egui::Key::D)
+        });
+        if toggle_bookmarks_shortcut {
+            self.show_bookmarks = !self.show_bookmarks;
+        }
+        if bookmark_shortcut {
+            toggle_bookmark_requested = true;
+        }
 
         egui::Panel::top("browser_toolbar").show(ui, |ui| {
             ui.add_space(4.0);
@@ -244,6 +289,15 @@ impl eframe::App for BrowserApp {
                 {
                     download_request = Some(page.url.clone());
                 }
+                let is_bookmarked = self.page.as_ref().is_some_and(|page| {
+                    self.bookmarks.iter().any(|bookmark| bookmark.url == page.url)
+                });
+                if ui.button(if is_bookmarked { "★ Saved" } else { "☆ Bookmark" }).clicked() {
+                    toggle_bookmark_requested = true;
+                }
+                if ui.button(if self.show_bookmarks { "Hide bookmarks" } else { "Bookmarks" }).clicked() {
+                    self.show_bookmarks = !self.show_bookmarks;
+                }
                 if ui
                     .button(if self.show_downloads {
                         "Hide downloads"
@@ -258,6 +312,9 @@ impl eframe::App for BrowserApp {
             ui.add_space(4.0);
         });
 
+        if toggle_bookmark_requested {
+            self.toggle_current_bookmark();
+        }
         if back_requested {
             self.go_back();
         }
@@ -288,6 +345,16 @@ impl eframe::App for BrowserApp {
         });
 
         egui::CentralPanel::default().show(ui, |ui| {
+            if self.show_bookmarks {
+                let (open_url, remove_url) = bookmarks_panel(ui, &self.bookmarks);
+                if let Some(url) = remove_url {
+                    self.remove_bookmark(&url);
+                }
+                if let Some(url) = open_url {
+                    navigation_request = Some(url);
+                }
+                ui.separator();
+            }
             if self.show_downloads {
                 downloads_panel(ui, &self.downloads);
                 ui.separator();
@@ -418,6 +485,42 @@ fn page_panel(
     } else {
         None
     }
+}
+
+fn bookmarks_panel(
+    ui: &mut egui::Ui,
+    bookmarks: &[Bookmark],
+) -> (Option<String>, Option<String>) {
+    let mut open_url = None;
+    let mut remove_url = None;
+
+    ui.horizontal(|ui| {
+        ui.heading("Bookmarks");
+        ui.small(format!("{} / 500 saved", bookmarks.len()));
+    });
+
+    if bookmarks.is_empty() {
+        ui.label("No bookmarks yet. Open a page and select ☆ Bookmark.");
+        return (None, None);
+    }
+
+    egui::ScrollArea::vertical()
+        .max_height(190.0)
+        .show(ui, |ui| {
+            for bookmark in bookmarks {
+                ui.horizontal(|ui| {
+                    if ui.link(&bookmark.title).clicked() {
+                        open_url = Some(bookmark.url.clone());
+                    }
+                    if ui.small_button("×").on_hover_text("Remove bookmark").clicked() {
+                        remove_url = Some(bookmark.url.clone());
+                    }
+                });
+                ui.small(egui::RichText::new(&bookmark.url).weak());
+            }
+        });
+
+    (open_url, remove_url)
 }
 
 fn downloads_panel(ui: &mut egui::Ui, downloads: &[DownloadItem]) {
