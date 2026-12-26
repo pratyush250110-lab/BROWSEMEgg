@@ -2,6 +2,7 @@ mod app;
 mod browser;
 mod downloader;
 mod model;
+mod storage;
 
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
