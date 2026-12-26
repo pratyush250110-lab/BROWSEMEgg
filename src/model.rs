@@ -21,6 +21,12 @@ pub struct PageLink {
     pub url: String,
 }
 
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct Bookmark {
+    pub title: String,
+    pub url: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct BrowserPage {
     pub url: String,
